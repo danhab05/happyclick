@@ -4,9 +4,10 @@ import '../styles/atelier-interieur.css';
 import '../styles/interactions.css';
 import clickFeedbackUrl from '../scripts/click-feedback.js?url';
 import ResponsiveDisclosure from '../components/ResponsiveDisclosure.astro';
-interface Props { active: string; title?: string; }
-const { active, title = 'Bien utiliser le numérique' } = Astro.props;
+interface Props { active: string; title?: string; description?: string; }
+const { active, title = 'Bien utiliser le numérique', description = 'Happy Click : quiz, jeux de rôles, kit à imprimer et guides pour aider les enfants, les parents et les enseignants à bien utiliser le numérique. Un projet d’étudiants de Télécom SudParis.' } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '');
+const canonical = new URL(path || '/', Astro.site).href;
 const interior = path !== '' && path !== '/quiz' && !path.startsWith('/quiz/');
 const links = [ ['/', 'Accueil'], ['/projet-2027', 'Le projet'], ['/kit', 'Le kit'], ['/guides', 'Guides'], ['/quiz', 'Quiz'] ];
 ---
@@ -15,7 +16,15 @@ const links = [ ['/', 'Accueil'], ['/projet-2027', 'Le projet'], ['/kit', 'Le ki
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Happy Click" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:title" content={`${title} — Happy Click`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/assets/2027/logo-128.png', Astro.site).href} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <script is:inline type="module" src={clickFeedbackUrl} data-click-feedback></script>
     <title>{title} — Happy Click</title>
@@ -50,7 +59,7 @@ const links = [ ['/', 'Accueil'], ['/projet-2027', 'Le projet'], ['/kit', 'Le ki
         <div class="footer-links"><ResponsiveDisclosure title="Jouer et réfléchir"><a href="/quiz">Les 29 cartes du quiz</a><a href="/mes-usages">Mes écrans et moi</a><a href="/kit/reflexion">Le carnet des enseignants</a><a href="/guides">Les guides pour les parents</a></ResponsiveDisclosure></div>
         <div class="footer-links"><ResponsiveDisclosure title="Le projet"><a href="/projet-2027">L’édition 2026–2027</a><a href="/faq">Questions fréquentes</a><a href="https://gate.wp.telecom-sudparis.eu/gate-projets/happy-click/" target="_blank" rel="noopener noreferrer">Happy Click 2024-2025 <span class="sr-only">(nouvel onglet)</span><span aria-hidden="true">↗</span></a><a href="https://www.telecom-sudparis.eu/ecole/gestion-apprentissage-travail-en-equipe/" target="_blank" rel="noopener noreferrer">Qu'est-ce qu'un GATE® ? <span class="sr-only">(nouvel onglet)</span><span aria-hidden="true">↗</span></a><p class="small">Pas de compte, rien n’est envoyé.</p></ResponsiveDisclosure></div>
       </div>
-      <div class="wrap footer-bottom"><span>Happy Click 2027</span><span>Préversion, non indexée par les moteurs de recherche</span></div>
+      <div class="wrap footer-bottom"><span>Happy Click 2027</span><span>happy-click.site</span></div>
     </footer>
   </body>
 </html>

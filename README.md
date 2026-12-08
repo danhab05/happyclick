@@ -54,7 +54,7 @@ Les 8 PDF d’origine sont inchangés ; les deux nouveaux PDF addiction2027 ajou
 
 ## Confidentialité et accessibilité
 
-- `noindex, nofollow` sur les 15 pages, `robots.txt` avec `Disallow: /`.
+- Indexable sur `https://happy-click.site` : canonique et description sur les 15 pages, `robots.txt` ouvert avec `Sitemap: https://happy-click.site/sitemap.xml` (15 URL).
 - Un module local anime les clics sur toutes les pages. L’accueil et les questionnaires chargent aussi leurs interactions spécifiques. Le moteur de quiz est chargé sur les parcours si les quiz sont réactivés. Aucun compte, backend, analytics, appel réseau applicatif ni API de stockage.
 - Les choix et notes vivent uniquement dans la page ; remise à zéro et nettoyage à sa sortie. Aucun prénom ou renseignement d’identification demandé, aucun envoi de formulaire.
 - Navigation clavier, contrôles natifs, labels/fieldset, erreurs annoncées, focus après changement d’étape, reduced-motion, mise en page responsive et titres longs pouvant revenir à la ligne.

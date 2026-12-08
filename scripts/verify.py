@@ -81,7 +81,7 @@ manifest += new_pdfs + gate_assets['derivatives']
 source_home = Page((ROOT / 'source-snapshot/index.html').read_text())
 gate_links = [a['href'] for a in source_home.nav if a['href'].startswith('https://')]
 assert len(gate_links) == 2
-urls, fragments = {'/robots.txt'}, []
+urls, fragments = {'/robots.txt', '/sitemap.xml'}, []
 active_stylesheets = set()
 report = ['# Vérification de la nouvelle interface et des activités', '',
           'Commande : `npm run build && npm test && npm run verify -- --base-url http://127.0.0.1:4321`', '',
@@ -97,7 +97,10 @@ for route, page in sorted(pages.items()):
         assert [a['href'] for a in navigation] == ['/', '/projet-2027', '/kit', '/guides', '/quiz'], route
         assert [a['href'] for a in navigation if a.get('aria-current') == 'page'] == [expected_active], route
     assert any(tag == 'html' and a.get('lang') == 'fr' for tag, a in page.elements), route
-    assert any(tag == 'meta' and a.get('name') == 'robots' and a.get('content') == 'noindex, nofollow' for tag, a in page.elements), route
+    assert not any(tag == 'meta' and a.get('name') == 'robots' for tag, a in page.elements), f'Balise robots restrictive : {route}'
+    canonical_url = 'https://happy-click.site' + (route if route != '/' else '/')
+    assert any(tag == 'link' and a.get('rel') == 'canonical' and a.get('href') == canonical_url for tag, a in page.elements), f'Canonique absente : {route}'
+    assert any(tag == 'meta' and a.get('name') == 'description' and a.get('content') for tag, a in page.elements), route
     assert any(tag == 'meta' and a.get('name') == 'viewport' for tag, a in page.elements), route
     assert sum(tag == 'h1' for tag, _ in page.elements) == 1, route
     assert 'Happy Click' in re.search(r'<title>(.*?)</title>', html).group(1), route
@@ -152,7 +155,8 @@ for route, page in sorted(pages.items()):
                 continue
             parsed = urlsplit(target)
             if parsed.scheme or parsed.netloc:
-                assert tag == 'a' and parsed.scheme == 'https', f'Chargement distant : {target}'
+                # The canonical link only names the public address, it loads nothing.
+                assert (tag == 'a' or (tag == 'link' and attrs.get('rel') == 'canonical' and parsed.netloc == 'happy-click.site')) and parsed.scheme == 'https', f'Chargement distant : {target}'
                 continue
             assert target.startswith(('/', '#')), f'Lien relatif non contrôlé : {route} : {target}'
             assert not parsed.query, target
@@ -164,7 +168,7 @@ for route, page in sorted(pages.items()):
     if route != '/':
         urls.add(route + '/')
     modules_label = 'module JS ciblé' if len(scripts) == 1 else 'modules JS ciblés'
-    report.append(f'- `{route}` : navigation, langue, titre, noindex, liens et identifiants contrôlés ; {len(scripts)} {modules_label}.')
+    report.append(f'- `{route}` : navigation, langue, titre, canonique indexable, liens et identifiants contrôlés ; {len(scripts)} {modules_label}.')
 
 # Verify the source even while the quiz HTML is disabled.
 quiz = json.loads((ROOT / 'src/data/quiz.json').read_text())
@@ -201,7 +205,9 @@ for stylesheet in sorted(active_stylesheets):
         urls.add(target)
     report.append(f'- `{stylesheet}` : feuille active avec hash, références locales contrôlées ; contenu comparé par HTTP si demandé.')
 assert not (DIST / 'style.css').exists(), 'Ancienne URL CSS stable encore émise'
-assert (DIST / 'robots.txt').read_text().strip() == 'User-agent: *\nDisallow: /'
+assert (DIST / 'robots.txt').read_text().strip() == 'User-agent: *\nAllow: /\n\nSitemap: https://happy-click.site/sitemap.xml'
+sitemap_locs = set(re.findall(r'<loc>(.*?)</loc>', (DIST / 'sitemap.xml').read_text()))
+assert sitemap_locs == {'https://happy-click.site' + r for r in expected_routes}, f'Sitemap incomplet : {sitemap_locs ^ {"https://happy-click.site" + r for r in expected_routes}}'
 # Client modules must stay local and ephemeral; DOM tests separately exercise their behavior.
 for script in list((ROOT / 'src/scripts').glob('*.*js')) + list((ROOT / 'src/lib').glob('*.mjs')) + list((DIST / '_astro').glob('*.js')) + list((DIST / '_astro').glob('*.mjs')):
     assert not re.search(r'\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB)\b|document\.cookie', script.read_text()), f'API réseau/persistance interdite : {script}'

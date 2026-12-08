@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
+  site: 'https://happy-click.site',
   output: 'static',
   // Content-hashed CSS URLs prevent stale styles mixing with new HTML.
   build: { inlineStylesheets: 'never' },
