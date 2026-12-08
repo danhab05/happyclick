@@ -1,5 +1,9 @@
 # Cartographie — Happy Click
 
+## Domaine public indexable (8 décembre 2026)
+
+`https://happy-click.site` (DNS IONOS → 72.61.167.104, www → domaine nu par Coolify) est l’adresse canonique : `site` dans `astro.config.mjs`, canonique/description/Open Graph dans `Layout.astro`, `src/pages/sitemap.xml.ts` (15 URL), `robots.txt` ouvert. Plus de `noindex`. Les anciens domaines `*.danhabib.dev` restent servis avec la canonique vers happy-click.site. La prod est construite avec `HAPPYCLICK_QUIZZES_ENABLED=true` : faire de même avant `verify --base-url https://happy-click.site`.
+
 ## Préversion avec quiz désactivés
 
 `src/lib/quiz-availability.mjs` lit `HAPPYCLICK_QUIZZES_ENABLED` au build. Sans la valeur `true`, l’accueil et `/quiz` affichent quatre badges « À venir » et les quatre anciennes routes proposent le PDF et le catalogue. `QuizGame.astro` contient l’interface réactivable. Le moteur et les 29 cartes restent aux mêmes emplacements. Les tests de jeu utilisent un build activé isolé.
